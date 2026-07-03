@@ -1,0 +1,1377 @@
+<!DOCTYPE html>
+<html lang="id" class="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sellix - AI Copywriting Generator</title>
+    <link rel="icon" id="dynamicFavicon">
+    
+    <!-- Tailwind CSS via CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Lucide Icons (SVG) -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Markdown Parser -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+
+    <!-- Tailwind Config -->
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            primary: '#6366f1', // Indigo 500
+                            secondary: '#a855f7', // Purple 500
+                            accent: '#ec4899', // Pink 500
+                            dark: '#0f172a',
+                            light: '#f8fafc',
+                            surface: '#ffffff'
+                        }
+                    },
+                    animation: {
+                        'fade-in': 'fadeIn 0.5s ease-out forwards',
+                        'bounce-slow': 'bounce 3s infinite',
+                        'pulse-fast': 'pulse 1.5s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'blob': 'blob 7s infinite',
+                    },
+                    keyframes: {
+                        fadeIn: {
+                            '0%': { opacity: '0', transform: 'translateY(10px)' },
+                            '100%': { opacity: '1', transform: 'translateY(0)' },
+                        },
+                        blob: {
+                            '0%': { transform: 'translate(0px, 0px) scale(1)' },
+                            '33%': { transform: 'translate(30px, -50px) scale(1.1)' },
+                            '66%': { transform: 'translate(-20px, 20px) scale(0.9)' },
+                            '100%': { transform: 'translate(0px, 0px) scale(1)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+        
+        /* Range Slider Styling */
+        input[type=range] { -webkit-appearance: none; background: transparent; }
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none; height: 18px; width: 18px;
+            border-radius: 50%; background: var(--primary); cursor: pointer;
+            margin-top: -7px; box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.2);
+            transition: all 0.2s;
+        }
+        input[type=range]::-webkit-slider-thumb:hover { transform: scale(1.1); }
+        input[type=range]::-webkit-slider-runnable-track {
+            width: 100%; height: 4px; cursor: pointer;
+            background: #e2e8f0; border-radius: 2px;
+        }
+        
+        /* Toggle Switch */
+        .toggle-checkbox {
+            transform: translateX(0);
+        }
+        .toggle-checkbox:checked {
+            border-color: var(--primary);
+            transform: translateX(100%);
+        }
+        .toggle-checkbox:checked + .toggle-label { background-color: var(--primary); }
+        
+        /* Confetti Canvas */
+        #confetti-canvas {
+            position: fixed; top: 0; left: 0;
+            width: 100%; height: 100%; pointer-events: none; z-index: 9999;
+        }
+
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+        
+        .dark .glass-panel {
+            background: rgba(15, 23, 42, 0.8);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        :root {
+            --primary: #6366f1;
+            --accent: #ec4899;
+            --primary-weak: rgba(99, 102, 241, 0.12);
+            --accent-soft: rgba(236, 72, 153, 0.18);
+            --ring: rgba(99, 102, 241, 0.35);
+        }
+
+        .gradient-text {
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            background-image: linear-gradient(to right, var(--primary), var(--accent));
+        }
+        
+        .bg-brand-primary { background-color: var(--primary) !important; }
+        .text-brand-primary { color: var(--primary) !important; }
+        .border-brand-primary { border-color: var(--primary) !important; }
+        .from-brand-primary {
+            --tw-gradient-from: var(--primary) var(--tw-gradient-from-position) !important;
+            --tw-gradient-to: rgb(15 23 42 / 0) var(--tw-gradient-to-position) !important;
+            --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to) !important;
+        }
+        .to-brand-secondary {
+            --tw-gradient-to: var(--accent) var(--tw-gradient-to-position) !important;
+        }
+        .to-brand-accent {
+            --tw-gradient-to: var(--accent) var(--tw-gradient-to-position) !important;
+        }
+        .hover\:from-indigo-600:hover {
+            --tw-gradient-from: var(--primary) var(--tw-gradient-from-position) !important;
+            --tw-gradient-to: rgb(15 23 42 / 0) var(--tw-gradient-to-position) !important;
+            --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to) !important;
+        }
+        .hover\:to-purple-600:hover {
+            --tw-gradient-to: var(--accent) var(--tw-gradient-to-position) !important;
+        }
+        .focus\:ring-brand-primary:focus {
+            --tw-ring-color: var(--ring);
+        }
+        .selection\:bg-brand-primary::selection {
+            background-color: var(--primary) !important;
+        }
+        .bg-hero-primary {
+            background-color: var(--primary-weak);
+        }
+        .bg-hero-accent {
+            background-color: var(--accent-soft);
+        }
+        .bg-hero-secondary {
+            background-color: var(--primary-weak);
+        }
+        .badge-ai {
+            background-color: var(--primary-weak);
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+
+        /* Icon Sizing Utility */
+        .lucide { width: 1.25rem; height: 1.25rem; }
+        .btn-icon .lucide { width: 1rem; height: 1rem; }
+        .lg-icon .lucide { width: 1.5rem; height: 1.5rem; }
+        .xl-icon .lucide { width: 3rem; height: 3rem; }
+
+        @media print {
+            .no-print { display: none !important; }
+            .print-only { display: block !important; }
+            body { background: white; color: black; }
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-[#0b0f19] dark:text-slate-200 transition-colors duration-300 min-h-screen flex flex-col font-sans selection:bg-brand-primary selection:text-white">
+
+    <!-- Access Gate -->
+    <div id="accessGate" class="hidden fixed inset-0 z-[110] flex items-center justify-center bg-slate-900/70 backdrop-blur-sm px-4">
+        <div class="bg-white dark:bg-slate-900 rounded-2xl shadow-2xl max-w-sm w-full p-6 border border-slate-200 dark:border-slate-700">
+            <div class="flex items-center gap-3 mb-4">
+                <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-brand-primary to-brand-accent flex items-center justify-center text-white shadow-md">
+                    <i data-lucide="lock" class="w-4 h-4"></i>
+                </div>
+                <div>
+                    <h2 id="gateTitle" class="text-lg font-bold text-slate-800 dark:text-slate-100">Masuk Sellix</h2>
+                    <p class="text-xs text-slate-500 dark:text-slate-400">Proteksi sederhana untuk pengguna member.</p>
+                </div>
+            </div>
+            <form id="gateForm" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase mb-1">Password Akses</label>
+                    <input type="password" id="gatePassword" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 focus:ring-2 focus:ring-brand-primary focus:border-transparent text-sm" placeholder="Masukkan password">
+                </div>
+                <p id="gateError" class="text-xs text-red-500 hidden">Password salah. Coba lagi.</p>
+                <button type="submit" class="w-full py-2.5 rounded-xl bg-brand-primary text-white text-sm font-semibold hover:brightness-110 transition shadow-md shadow-indigo-500/20 flex items-center justify-center gap-2">
+                    <i data-lucide="log-in" class="w-4 h-4"></i>
+                    <span id="gateButtonText">Masuk ke Sellix</span>
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Background Decoration -->
+    <div class="fixed inset-0 overflow-hidden pointer-events-none -z-10">
+        <div class="absolute top-0 left-1/4 w-96 h-96 bg-hero-primary rounded-full mix-blend-multiply filter blur-3xl opacity-30 animate-blob"></div>
+        <div class="absolute top-0 right-1/4 w-96 h-96 bg-hero-accent rounded-full mix-blend-multiply filter blur-3xl opacity-30 animate-blob animation-delay-2000"></div>
+        <div class="absolute -bottom-8 left-1/2 w-96 h-96 bg-hero-secondary rounded-full mix-blend-multiply filter blur-3xl opacity-30 animate-blob animation-delay-4000"></div>
+    </div>
+
+    <!-- Confetti Canvas -->
+    <canvas id="confetti-canvas"></canvas>
+
+    <!-- Settings Modal (API Key) -->
+    <div id="settingsModal" class="fixed inset-0 bg-black/60 z-[100] hidden flex items-center justify-center backdrop-blur-sm animate-fade-in p-4">
+        <div class="bg-white dark:bg-slate-800 rounded-2xl shadow-2xl max-w-md w-full p-6 border border-slate-200 dark:border-slate-700 relative overflow-hidden">
+            <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-brand-primary to-brand-accent"></div>
+            <h3 class="text-xl font-bold mb-2 flex items-center gap-2 text-slate-800 dark:text-white">
+                <!-- Inline SVG for Google -->
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M12.545,10.239v3.821h5.445c-0.712,2.315-2.647,3.972-5.445,3.972c-3.332,0-6.033-2.701-6.033-6.032s2.701-6.032,6.033-6.032c1.498,0,2.866,0.549,3.921,1.453l2.814-2.814C17.503,2.988,15.139,2,12.545,2C7.021,2,2.543,6.477,2.543,12s4.478,10,10.002,10c8.396,0,10.249-7.85,9.426-11.748L12.545,10.239z"/>
+                </svg>
+                Konfigurasi Gemini AI
+            </h3>
+            <p class="text-sm text-slate-500 dark:text-slate-400 mb-5 leading-relaxed">
+                Masukkan API Key Google Gemini Anda untuk mengaktifkan fitur Generative AI. Key disimpan lokal di browser Anda.
+            </p>
+            <div class="relative mb-6">
+                <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                    <i data-lucide="key" class="text-slate-400 w-4 h-4"></i>
+                </div>
+                <input type="password" id="apiKeyInput" placeholder="Paste API Key (AIza...)" class="w-full pl-10 pr-4 py-3 rounded-xl border border-slate-200 dark:border-slate-600 bg-slate-50 dark:bg-slate-900 focus:ring-2 focus:ring-brand-primary focus:border-transparent transition text-sm">
+            </div>
+            <div class="flex justify-end gap-3">
+                <button onclick="closeSettings()" class="px-4 py-2.5 text-sm font-medium text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200 transition-colors">Batal</button>
+                <button onclick="saveApiKey()" class="px-5 py-2.5 bg-brand-primary hover:bg-indigo-600 text-white rounded-xl font-medium shadow-lg shadow-indigo-500/30 transition-all transform hover:-translate-y-0.5">Simpan Key</button>
+            </div>
+            <p class="text-xs text-center mt-6 text-slate-400">
+                Belum punya key? <a href="https://aistudio.google.com/app/apikey" target="_blank" class="text-brand-primary hover:underline font-medium">Dapatkan di sini (Gratis)</a>
+            </p>
+        </div>
+    </div>
+
+    <!-- Navbar -->
+    <nav class="sticky top-0 z-50 glass-panel shadow-sm border-b border-white/20 dark:border-slate-800/60">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16 items-center">
+                <div class="flex items-center gap-2.5 group cursor-pointer" onclick="window.scrollTo({top:0, behavior:'smooth'})">
+                    <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-brand-primary to-brand-accent flex items-center justify-center text-white shadow-lg shadow-indigo-500/20 group-hover:scale-110 transition-transform">
+                        <i data-lucide="pen-tool" class="w-4 h-4 text-white"></i>
+                    </div>
+                    <span id="brandName" class="font-extrabold text-xl tracking-tight text-slate-800 dark:text-white">Sellix<span class="text-brand-primary">.ai</span></span>
+                </div>
+                <div class="flex items-center gap-3">
+                    <!-- Settings Button -->
+                    <button onclick="openSettings()" class="w-9 h-9 flex items-center justify-center rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors text-slate-500 dark:text-slate-400" title="AI Settings">
+                        <i data-lucide="settings" class="w-5 h-5"></i>
+                    </button>
+                    <!-- Theme Toggle -->
+                    <button onclick="toggleTheme()" class="w-9 h-9 flex items-center justify-center rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors text-slate-500 dark:text-slate-400">
+                        <i data-lucide="moon" class="dark:hidden w-5 h-5"></i>
+                        <i data-lucide="sun" class="hidden dark:block w-5 h-5 text-amber-400"></i>
+                    </button>
+                    <!-- Creator Link -->
+                    <a id="byBadge" href="https://adysheva.com/" target="_blank" rel="noopener noreferrer" class="hidden sm:flex items-center gap-2 px-4 py-2 rounded-full border border-slate-200 dark:border-slate-700 hover:border-brand-primary dark:hover:border-brand-primary bg-white/50 dark:bg-slate-800/50 backdrop-blur-sm transition-all group">
+                        <span class="text-xs text-slate-500 dark:text-slate-400 font-medium">By</span>
+                        <span class="text-xs font-bold gradient-text">Ady Sheva</span>
+                        <i data-lucide="external-link" class="w-3 h-3 text-slate-400 group-hover:text-brand-primary ml-0.5 transition-colors"></i>
+                    </a>
+                    <!-- Logout Gate -->
+                    <button onclick="logoutAccessGate()" class="hidden sm:inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-[11px] font-semibold text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-100 border border-slate-200 dark:border-slate-700 hover:border-red-300 dark:hover:border-red-500/70 hover:bg-red-50/60 dark:hover:bg-red-900/20 transition-colors" title="Reset akses dan kembali ke gate password">
+                        <i data-lucide="log-out" class="w-3 h-3"></i>
+                        <span>Keluar</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="flex-grow container mx-auto px-4 py-10 max-w-7xl">
+        
+        <!-- Hero Section -->
+        <div class="text-center mb-12 animate-fade-in relative">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full border badge-ai text-xs font-bold uppercase tracking-wider mb-4">
+                <span class="w-2 h-2 rounded-full bg-brand-primary animate-pulse"></span>
+                AI-Powered Copywriting
+            </div>
+            <h1 class="text-4xl md:text-6xl font-extrabold mb-4 text-slate-900 dark:text-white tracking-tight leading-tight">
+                Buat Copy Jualan <span class="gradient-text">Convert Tinggi</span><br>
+                Dalam <span class="relative whitespace-nowrap">
+                    <span class="relative z-10">10 Detik!</span>
+                    <svg class="absolute bottom-1 left-0 w-full h-3 -z-10 text-brand-accent/30" viewBox="0 0 100 10" preserveAspectRatio="none">
+                        <path d="M0 5 Q 50 10 100 5" stroke="currentColor" stroke-width="8" fill="none" />
+                    </svg>
+                </span>
+            </h1>
+            <p class="text-slate-500 dark:text-slate-400 max-w-2xl mx-auto text-lg leading-relaxed">
+                Platform <span class="font-bold text-slate-700 dark:text-slate-200">Sellix</span> menggabungkan template teruji dan <span class="font-bold text-brand-primary flex items-center gap-1 inline-flex">Gemini AI <i data-lucide="sparkles" class="w-4 h-4 text-amber-400"></i></span> untuk menghasilkan teks iklan yang memikat audiens Anda.
+            </p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+            
+            <!-- Left Column: Input Form -->
+            <div class="lg:col-span-5 space-y-6">
+                <div class="bg-white dark:bg-slate-800 rounded-2xl shadow-xl shadow-slate-200/50 dark:shadow-black/20 p-1 border border-slate-100 dark:border-slate-700/60">
+                    <div class="p-5 sm:p-7">
+                        
+                        <!-- AI Mode Toggle -->
+                        <div class="flex justify-between items-center mb-6 bg-slate-50 dark:bg-slate-900/50 p-4 rounded-xl border border-slate-100 dark:border-slate-700/60">
+                            <div class="flex items-center gap-3">
+                                <div class="w-8 h-8 rounded-lg bg-white dark:bg-slate-800 flex items-center justify-center shadow-sm text-brand-primary">
+                                    <!-- Google Icon SVG -->
+                                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
+                                        <path d="M12.545,10.239v3.821h5.445c-0.712,2.315-2.647,3.972-5.445,3.972c-3.332,0-6.033-2.701-6.033-6.032s2.701-6.032,6.033-6.032c1.498,0,2.866,0.549,3.921,1.453l2.814-2.814C17.503,2.988,15.139,2,12.545,2C7.021,2,2.543,6.477,2.543,12s4.478,10,10.002,10c8.396,0,10.249-7.85,9.426-11.748L12.545,10.239z"/>
+                                    </svg>
+                                </div>
+                                <div>
+                                    <div class="text-sm font-bold text-slate-800 dark:text-slate-200">Mode Gemini AI</div>
+                                    <div class="text-[10px] text-slate-400 font-medium uppercase tracking-wider">Advanced Logic</div>
+                                </div>
+                            </div>
+                            <div class="relative inline-block w-12 mr-1 align-middle select-none transition duration-200 ease-in">
+                                <input type="checkbox" name="toggle" id="aiModeToggle" class="toggle-checkbox absolute block w-6 h-6 rounded-full bg-white border-4 appearance-none cursor-pointer border-slate-200 transition-all duration-300 ease-in-out left-0 shadow-sm"/>
+                                <label for="aiModeToggle" class="toggle-label block overflow-hidden h-6 rounded-full bg-slate-200 dark:bg-slate-700 cursor-pointer transition-colors"></label>
+                            </div>
+                        </div>
+
+                        <div class="flex justify-between items-center mb-5">
+                            <h2 class="text-lg font-bold flex items-center gap-2 text-slate-800 dark:text-white">
+                                <i data-lucide="layers" class="text-brand-primary w-5 h-5"></i> Detail Produk
+                            </h2>
+                            <button onclick="loadTemplate()" class="text-xs text-brand-primary hover:text-indigo-700 dark:hover:text-indigo-400 font-semibold flex items-center gap-1 transition-colors bg-indigo-50 dark:bg-indigo-900/20 px-2 py-1 rounded-md">
+                                <i data-lucide="wand-2" class="w-3 h-3"></i> Demo
+                            </button>
+                        </div>
+
+                        <form id="copyForm" onsubmit="generateCopy(event)" class="space-y-5">
+                            <!-- Product Name -->
+                            <div>
+                                <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1.5">Nama Produk / Brand</label>
+                                <input type="text" id="productName" placeholder="Contoh: Obat Diet Herbal, Kursus SEO..." class="w-full px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-600 bg-slate-50 dark:bg-slate-900 focus:ring-2 focus:ring-brand-primary focus:border-transparent transition text-sm font-medium placeholder:text-slate-400" required>
+                            </div>
+
+                            <!-- Product Type & Audience -->
+                            <div class="grid grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1.5">Jenis Produk</label>
+                                    <div class="relative">
+                                        <select id="productType" class="w-full px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-600 bg-slate-50 dark:bg-slate-900 focus:ring-2 focus:ring-brand-primary appearance-none text-sm font-medium" onchange="updateToneOptions()">
+                                            <option value="fisik">Fisik</option>
+                                            <option value="digital">Digital / SaaS</option>
+                                            <option value="jasa">Jasa / Service</option>
+                                            <option value="konten">E-Course</option>
+                                        </select>
+                                        <div class="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none">
+                                            <i data-lucide="chevron-down" class="w-4 h-4 text-slate-400"></i>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1.5">Target Audience</label>
+                                    <input type="text" id="targetAudience" placeholder="e.g. Ibu muda..." class="w-full px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-600 bg-slate-50 dark:bg-slate-900 focus:ring-2 focus:ring-brand-primary text-sm font-medium" required>
+                                </div>
+                            </div>
+
+                            <!-- Description -->
+                            <div>
+                                <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1.5">Deskripsi & USP</label>
+                                <textarea id="productDesc" rows="3" placeholder="Jelaskan fitur, manfaat, dan masalah yang diselesaikan..." class="w-full px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-600 bg-slate-50 dark:bg-slate-900 focus:ring-2 focus:ring-brand-primary text-sm font-medium resize-none" required></textarea>
+                            </div>
+
+                            <!-- Settings: Tone, Language -->
+                            <div class="grid grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1.5">Tone</label>
+                                    <div class="relative">
+                                        <select id="tone" class="w-full px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-600 bg-slate-50 dark:bg-slate-900 focus:ring-2 focus:ring-brand-primary appearance-none text-sm font-medium">
+                                            <option value="powerful">Powerful</option>
+                                            <option value="friendly">Friendly</option>
+                                            <option value="professional">Professional</option>
+                                            <option value="viral">Viral/TikTok</option>
+                                        </select>
+                                        <div class="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none">
+                                            <i data-lucide="chevron-down" class="w-4 h-4 text-slate-400"></i>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1.5">Bahasa</label>
+                                    <div class="relative">
+                                        <select id="language" class="w-full px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-600 bg-slate-50 dark:bg-slate-900 focus:ring-2 focus:ring-brand-primary appearance-none text-sm font-medium">
+                                            <option value="id">Indonesia</option>
+                                            <option value="en">English</option>
+                                        </select>
+                                        <div class="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none">
+                                            <i data-lucide="chevron-down" class="w-4 h-4 text-slate-400"></i>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Length Slider -->
+                            <div class="pt-2">
+                                <div class="flex justify-between text-xs mb-2">
+                                    <label class="font-bold text-slate-500 uppercase tracking-wider">Panjang Copy</label>
+                                    <span id="lengthLabel" class="text-brand-primary font-bold bg-indigo-50 dark:bg-indigo-900/30 px-2 py-0.5 rounded text-[10px]">Medium</span>
+                                </div>
+                                <input type="range" id="copyLength" min="1" max="3" value="2" class="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer dark:bg-slate-700" oninput="updateRangeLabel(this.value)">
+                                <div class="flex justify-between text-[10px] text-slate-400 mt-1 font-medium">
+                                    <span>Short</span>
+                                    <span>Long</span>
+                                </div>
+                            </div>
+
+                            <!-- Submit Button -->
+                            <button type="submit" id="generateBtn" class="w-full py-4 px-4 bg-gradient-to-r from-brand-primary to-brand-secondary hover:from-indigo-600 hover:to-purple-600 text-white font-bold rounded-xl shadow-lg shadow-indigo-500/30 transform hover:-translate-y-0.5 transition-all duration-200 flex justify-center items-center gap-2 group relative overflow-hidden">
+                                <span id="btnText" class="relative z-10 tracking-wide">GENERATE COPY</span>
+                                <i id="btnIcon" data-lucide="zap" class="w-5 h-5 group-hover:animate-pulse relative z-10"></i>
+                                <!-- Shine Effect -->
+                                <div class="absolute top-0 -inset-full h-full w-1/2 z-5 block transform -skew-x-12 bg-gradient-to-r from-transparent to-white opacity-20 group-hover:animate-shine"></div>
+                                
+                                <div id="btnGemini" class="hidden absolute inset-0 bg-gradient-to-r from-slate-900 to-indigo-900 flex justify-center items-center gap-2 z-20">
+                                    <span>ASK GEMINI</span>
+                                    <i data-lucide="sparkles" class="w-4 h-4 animate-pulse text-amber-300"></i>
+                                </div>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- History Section -->
+                <div class="bg-white dark:bg-slate-800 rounded-2xl shadow-lg shadow-slate-200/50 dark:shadow-black/20 p-6 hidden lg:block border border-slate-100 dark:border-slate-700/60">
+                    <div class="flex justify-between items-center mb-4">
+                        <h3 class="font-bold text-slate-700 dark:text-slate-200 text-sm uppercase tracking-wider flex items-center gap-2">
+                            <i data-lucide="history" class="w-4 h-4 text-slate-400"></i> History
+                        </h3>
+                        <button onclick="clearHistory()" class="text-[10px] text-rose-500 hover:text-rose-600 font-semibold uppercase tracking-wide">Clear</button>
+                    </div>
+                    <ul id="historyList" class="space-y-3">
+                        <li class="text-slate-400 italic text-center py-4 text-xs bg-slate-50 dark:bg-slate-900/50 rounded-lg border border-dashed border-slate-200 dark:border-slate-700">Belum ada history.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Right Column: Output -->
+            <div class="lg:col-span-7 h-full">
+                
+                <!-- Loading State -->
+                <div id="loadingSpinner" class="hidden h-full flex flex-col justify-center items-center py-20 min-h-[400px]">
+                    <div class="relative w-24 h-24 mb-6">
+                        <div class="absolute inset-0 rounded-full border-4 border-slate-100 dark:border-slate-800"></div>
+                        <div class="absolute inset-0 rounded-full border-4 border-t-brand-primary border-r-transparent border-b-transparent border-l-transparent animate-spin"></div>
+                        <!-- Icon center -->
+                        <div class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2">
+                             <i id="loadingIcon" data-lucide="brain-circuit" class="w-10 h-10 text-brand-primary animate-pulse"></i>
+                        </div>
+                    </div>
+                    <p id="loadingText" class="text-slate-600 dark:text-slate-300 font-bold text-lg animate-pulse text-center">Menganalisis audiens...</p>
+                    <p class="text-slate-400 text-sm mt-2">Sellix sedang meracik kata-kata terbaik</p>
+                </div>
+
+                <!-- Empty State -->
+                <div id="emptyState" class="h-full min-h-[500px] flex flex-col justify-center items-center py-20 text-center border-2 border-dashed border-slate-200 dark:border-slate-700/60 rounded-3xl bg-slate-50/50 dark:bg-slate-800/30">
+                    <div class="w-20 h-20 bg-white dark:bg-slate-800 rounded-2xl flex items-center justify-center mb-6 shadow-md shadow-indigo-500/10 rotate-3">
+                        <i data-lucide="file-text" class="w-10 h-10 text-indigo-400"></i>
+                    </div>
+                    <h3 class="text-2xl font-bold text-slate-800 dark:text-white mb-2">Siap Membuat Copy?</h3>
+                    <p class="text-slate-500 max-w-sm leading-relaxed">Isi form di sebelah kiri dan biarkan <span class="font-bold text-brand-primary">Sellix</span> membuatkan copy yang menjual untuk Anda.</p>
+                </div>
+
+                <!-- Result Container -->
+                <div id="resultContainer" class="hidden space-y-6 animate-fade-in pb-10">
+                    
+                    <!-- Score Card -->
+                    <div class="bg-gradient-to-br from-slate-900 to-indigo-950 text-white rounded-2xl p-6 shadow-xl relative overflow-hidden border border-indigo-500/30">
+                        <div class="absolute -right-10 -top-10 w-40 h-40 bg-brand-primary/30 rounded-full blur-3xl"></div>
+                        <div class="flex flex-col md:flex-row justify-between items-start md:items-center relative z-10 gap-6">
+                            <div class="flex items-center gap-5">
+                                <div class="relative">
+                                    <svg class="w-20 h-20 transform -rotate-90">
+                                        <circle cx="40" cy="40" r="36" stroke="currentColor" stroke-width="8" fill="transparent" class="text-slate-700" />
+                                        <circle id="scoreCircle" cx="40" cy="40" r="36" stroke="currentColor" stroke-width="8" fill="transparent" stroke-dasharray="226" stroke-dashoffset="226" class="text-brand-accent transition-all duration-1000 ease-out" />
+                                    </svg>
+                                    <span id="scoreValue" class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 text-2xl font-bold">0</span>
+                                </div>
+                                <div>
+                                    <h3 class="text-xs uppercase tracking-wider text-indigo-200 font-semibold mb-1">Power Score</h3>
+                                    <div class="flex items-center gap-2">
+                                        <span class="px-2.5 py-1 rounded-md bg-white/10 text-xs font-bold border border-white/10 backdrop-blur-sm" id="scoreVerdict">Good</span>
+                                        <span id="aiBadge" class="hidden px-2.5 py-1 rounded-md bg-brand-primary/20 text-indigo-300 text-xs font-bold border border-brand-primary/30 flex items-center gap-1 backdrop-blur-sm">
+                                            <i data-lucide="sparkles" class="w-3 h-3"></i> Gemini
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="bg-white/5 rounded-xl p-4 md:flex-1 w-full border border-white/5 backdrop-blur-sm">
+                                <h4 class="text-xs font-bold text-indigo-300 mb-2 uppercase tracking-wide flex items-center gap-2">
+                                    <i data-lucide="lightbulb" class="w-3 h-3"></i> Optimization Tips:
+                                </h4>
+                                <ul id="aiTips" class="text-xs text-slate-300 space-y-1.5 list-disc list-inside marker:text-brand-accent">
+                                    <!-- Tips generated via JS -->
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Main Copy Card -->
+                    <div class="bg-white dark:bg-slate-800 rounded-2xl shadow-xl shadow-slate-200/50 dark:shadow-black/20 border border-slate-100 dark:border-slate-700/60 overflow-hidden">
+                        <div class="bg-slate-50/50 dark:bg-slate-900/50 px-6 py-4 border-b border-slate-100 dark:border-slate-700/60 flex justify-between items-center backdrop-blur-md">
+                            <h3 class="font-bold text-sm text-slate-700 dark:text-slate-200 uppercase tracking-wider flex items-center gap-2">
+                                <span class="w-1.5 h-1.5 rounded-full bg-brand-primary"></span> Primary Copy
+                            </h3>
+                            <div class="flex gap-2">
+                                <button onclick="copyText('mainCopyOutput')" class="text-xs bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 text-slate-600 dark:text-slate-300 px-3 py-1.5 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-600 transition font-medium shadow-sm flex items-center gap-1">
+                                    <i data-lucide="copy" class="w-3 h-3"></i> Copy
+                                </button>
+                                <button onclick="downloadTxt()" class="text-xs bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 text-slate-600 dark:text-slate-300 px-3 py-1.5 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-600 transition font-medium shadow-sm flex items-center gap-1">
+                                    <i data-lucide="download" class="w-3 h-3"></i> TXT
+                                </button>
+                            </div>
+                        </div>
+                        <div class="p-6 md:p-8">
+                            <div class="mb-6 relative">
+                                <div class="absolute -left-4 top-0 bottom-0 w-1 bg-gradient-to-b from-brand-primary to-transparent rounded-full opacity-50"></div>
+                                <span class="text-[10px] font-bold text-brand-primary uppercase tracking-widest mb-1 block">The Hook</span>
+                                <h2 id="mainHeadline" class="text-xl md:text-2xl font-extrabold text-slate-900 dark:text-white leading-tight"></h2>
+                            </div>
+                            <div class="prose dark:prose-invert max-w-none">
+                                <div id="mainCopyOutput" class="whitespace-pre-line text-slate-600 dark:text-slate-300 leading-relaxed text-sm md:text-base font-normal"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Variants Tabs -->
+                    <div class="bg-white dark:bg-slate-800 rounded-2xl shadow-xl shadow-slate-200/50 dark:shadow-black/20 border border-slate-100 dark:border-slate-700/60 overflow-hidden">
+                        <div class="flex border-b border-slate-100 dark:border-slate-700/60 overflow-x-auto">
+                            <button onclick="switchTab('fb')" id="tab-fb" class="flex-1 py-4 px-4 text-xs font-bold uppercase tracking-wide border-b-2 border-brand-primary text-brand-primary bg-indigo-50/50 dark:bg-indigo-900/10 whitespace-nowrap transition-colors flex items-center justify-center gap-2">
+                                <i data-lucide="facebook" class="w-3 h-3"></i> Ads & Social
+                            </button>
+                            <button onclick="switchTab('wa')" id="tab-wa" class="flex-1 py-4 px-4 text-xs font-bold uppercase tracking-wide border-b-2 border-transparent text-slate-500 hover:text-slate-700 dark:text-slate-400 whitespace-nowrap transition-colors flex items-center justify-center gap-2">
+                                <i data-lucide="message-circle" class="w-3 h-3"></i> Personal Chat
+                            </button>
+                            <button onclick="switchTab('lp')" id="tab-lp" class="flex-1 py-4 px-4 text-xs font-bold uppercase tracking-wide border-b-2 border-transparent text-slate-500 hover:text-slate-700 dark:text-slate-400 whitespace-nowrap transition-colors flex items-center justify-center gap-2">
+                                <i data-lucide="layout" class="w-3 h-3"></i> Landing Page
+                            </button>
+                        </div>
+                        
+                        <div class="p-6 min-h-[200px] bg-slate-50/30 dark:bg-slate-900/30">
+                            <!-- FB Content -->
+                            <div id="content-fb" class="variant-content">
+                                <div class="flex justify-between mb-3 items-center">
+                                    <span class="text-xs font-semibold text-slate-400 uppercase tracking-wide">Optimized for Feed</span>
+                                    <button onclick="copyText('text-fb')" class="text-brand-primary text-xs font-bold hover:text-indigo-700 transition">COPY TEXT</button>
+                                </div>
+                                <div id="text-fb" class="p-5 bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-700 text-sm whitespace-pre-line font-sans text-slate-600 dark:text-slate-300 shadow-sm"></div>
+                            </div>
+
+                            <!-- WA Content -->
+                            <div id="content-wa" class="variant-content hidden">
+                                <div class="flex justify-between mb-3 items-center">
+                                    <span class="text-xs font-semibold text-slate-400 uppercase tracking-wide">Direct Message Format</span>
+                                    <button onclick="copyText('text-wa')" class="text-brand-primary text-xs font-bold hover:text-indigo-700 transition">COPY TEXT</button>
+                                </div>
+                                <div id="text-wa" class="p-5 bg-green-50 dark:bg-slate-900 rounded-xl border border-green-200 dark:border-slate-700 text-sm whitespace-pre-line font-sans text-slate-700 dark:text-slate-300 shadow-sm"></div>
+                            </div>
+
+                            <!-- LP Content -->
+                            <div id="content-lp" class="variant-content hidden">
+                                <div class="flex justify-between mb-3 items-center">
+                                    <span class="text-xs font-semibold text-slate-400 uppercase tracking-wide">Hero Section Structure</span>
+                                    <button onclick="copyText('text-lp')" class="text-brand-primary text-xs font-bold hover:text-indigo-700 transition">COPY TEXT</button>
+                                </div>
+                                <div id="text-lp" class="p-5 bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-700 text-sm whitespace-pre-line font-sans text-slate-600 dark:text-slate-300 shadow-sm"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mobile History -->
+        <div class="mt-8 lg:hidden bg-white dark:bg-slate-800 rounded-2xl shadow p-6 border border-slate-100 dark:border-slate-700">
+            <h3 class="font-bold mb-3 text-sm uppercase tracking-wider text-slate-500">History Terakhir</h3>
+            <ul id="historyListMobile" class="space-y-3 text-sm"></ul>
+        </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer id="appFooter" class="mt-auto py-8 bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 text-center text-sm text-slate-500 dark:text-slate-400">
+        <div class="flex items-center justify-center gap-2 mb-2">
+            <i data-lucide="zap" class="w-4 h-4 text-brand-primary"></i>
+            <span class="font-bold text-slate-700 dark:text-slate-300">Sellix</span>
+        </div>
+        <p>&copy; 2026 Sellix. Built with ❤️ Ady Sheva</p>
+    </footer>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-5 right-5 bg-slate-900 dark:bg-white text-white dark:text-slate-900 px-6 py-4 rounded-xl shadow-2xl transform translate-y-24 transition-all duration-300 z-50 flex items-center gap-3 font-medium">
+        <i data-lucide="check-circle" class="text-green-400 dark:text-green-600 w-5 h-5"></i>
+        <span id="toastMsg">Berhasil dicopy!</span>
+    </div>
+
+    <!-- JAVASCRIPT LOGIC -->
+    <script>
+        // --- 1. CONFIGURATION & DATA DICTIONARIES ---
+        
+        const POWER_WORDS = {
+            id: {
+                powerful: ["HANCURKAN", "DOMINASI", "RAHASIA", "TERBUKTI", "INSTAN", "OTOMATIS", "MELEDAK", "GARANSI", "STOP", "BAHAYA", "LANGKA", "REVOLUSIONER"],
+                friendly: ["Bayangkan", "Yuk", "Spesial", "Kabar Gembira", "Mudah", "Nyaman", "Bersama", "Sayang", "Bantu", "Tenang"],
+                professional: ["Efisien", "Strategis", "Investasi", "Terukur", "Premium", "Solusi", "Kualitas", "Sertifikasi", "ROI", "Skalabilitas"],
+                viral: ["GOKIL", "VIRAL", "TRENDING", "NANGIS", "JUJURLY", "SPILL", "RACUN", "WAJIB PUNYA", "FOMO", "SHOCK", "AESTHETIC"]
+            },
+            en: {
+                powerful: ["DESTROY", "DOMINATE", "SECRET", "PROVEN", "INSTANT", "AUTOMATED", "EXPLODE", "GUARANTEE", "STOP", "WARNING", "RARE", "REVOLUTIONARY"],
+                friendly: ["Imagine", "Join", "Special", "Good News", "Easy", "Comfy", "Together", "Help", "Love", "Relax"],
+                professional: ["Efficient", "Strategic", "Investment", "Scalable", "Premium", "Solution", "Quality", "Certified", "ROI", "Optimization"],
+                viral: ["INSANE", "VIRAL", "TRENDING", "OMG", "OBSESSED", "HACK", "MUST HAVE", "FOMO", "SHOCKED", "LIT"]
+            }
+        };
+
+        const TEMPLATES = {
+            id: {
+                hooks: [
+                    "⚠️ STOP Scroll! {product} ini bisa ubah hidupmu dalam sekejap!",
+                    "Masih zaman {pain}? Kenalan sama {product} yuk!",
+                    "RAHASIA {audience} sukses akhirnya terungkap...",
+                    "Bayangkan kalau kamu bisa {benefit} tanpa pusing lagi.",
+                    "{product}: Solusi {tone} untuk {audience} cerdas!",
+                    "Jangan beli {product} sebelum baca ini!"
+                ],
+                cta: [
+                    "👉 Klik link di bio sekarang!",
+                    "🔥 Promo terbatas! Ambil diskon 50% di sini: [LINK]",
+                    "🚀 Jangan sampai kehabisan, beli sekarang!",
+                    "📲 Chat kami untuk konsultasi GRATIS!",
+                    "🛒 Checkout sekarang sebelum harga naik!"
+                ],
+                connectors: ["Kabar baiknya...", "Yang lebih gila lagi...", "Tapi tunggu dulu...", "Hasilnya?", "Bayangkan..."]
+            },
+            en: {
+                hooks: [
+                    "⚠️ STOP Scrolling! {product} will change your life!",
+                    "Still struggling with {pain}? Meet {product}!",
+                    "The SECRET of successful {audience} is finally revealed...",
+                    "Imagine if you could {benefit} without the headache.",
+                    "{product}: The {tone} solution for smart {audience}!",
+                    "Don't buy {product} until you read this!"
+                ],
+                cta: [
+                    "👉 Click link in bio now!",
+                    "🔥 Limited time! Get 50% OFF here: [LINK]",
+                    "🚀 Don't miss out, buy now!",
+                    "📲 DM us for FREE consultation!",
+                    "🛒 Checkout before price goes up!"
+                ],
+                connectors: ["The best part...", "Here's the kicker...", "But wait...", "The result?", "Imagine..."]
+            }
+        };
+
+        // --- 2. CORE LOGIC FUNCTIONS ---
+
+        const getRandom = (arr) => arr[Math.floor(Math.random() * arr.length)];
+
+        function extractKeywords(text) {
+            const stopWords = ["dan", "yang", "di", "ke", "dari", "ini", "itu", "untuk", "adalah", "and", "the", "to", "of", "is", "for", "with", "a", "in"];
+            const words = text.split(/\s+/).map(w => w.replace(/[.,!?:;]/g, '').toLowerCase());
+            return words.filter(w => w.length > 3 && !stopWords.includes(w)).slice(0, 3);
+        }
+
+        function getEmojis(tone) {
+            const map = {
+                powerful: "🔥 ⚠️ ⚡ 💥 🛑 🎯",
+                friendly: "😊 ✨ ❤️ 🎁 🌈 🤝",
+                professional: "✅ 📈 💼 🏆 🤝 📊",
+                viral: "😱 🤯 💃 🚀 💯 💸"
+            };
+            return map[tone] || "✨";
+        }
+
+        // --- GEMINI API INTEGRATION ---
+        
+        async function generateGeminiCopy(data) {
+            const apiKey = localStorage.getItem('geminiApiKey') || "";
+            
+            if (!apiKey) {
+                openSettings();
+                throw new Error("Missing API Key");
+            }
+
+            const langFull = data.language === 'id' ? "Indonesian" : "English";
+            const lengthDesc = data.length === 1 ? "Short and punchy (max 50 words)" : data.length === 2 ? "Medium length AIDA (approx 150 words)" : "Long form storytelling (approx 300 words)";
+            
+            const promptText = `
+                You are Sellix, a world-class professional copywriter using the AIDA (Attention, Interest, Desire, Action) framework.
+                
+                PRODUCT DETAILS:
+                - Name: ${data.productName}
+                - Type: ${data.type}
+                - Target Audience: ${data.audience}
+                - Description: ${data.desc}
+                - Tone: ${data.tone.toUpperCase()}
+                - Language: ${langFull}
+                - Desired Length: ${lengthDesc}
+
+                TASK:
+                Generate a complete copywriting set in valid JSON format. 
+                
+                OUTPUT STRUCTURE (JSON ONLY):
+                {
+                    "headline": "A powerful, clickbait-style hook (no quotes)",
+                    "mainBody": "The main AIDA copy with emojis, bullet points, and persuasive language. Use \\n for line breaks.",
+                    "fbAds": "A variation optimized for Facebook/Instagram ads with hashtags.",
+                    "waBroadcast": "A personal, direct message style for WhatsApp.",
+                    "landingPage": "Headline, Subheadline, and CTA structure for a landing page.",
+                    "score": 85, // Evaluate your own copy from 0-100
+                    "tips": ["Tip 1", "Tip 2", "Tip 3"]
+                }
+            `;
+
+            try {
+                const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        contents: [{ parts: [{ text: promptText }] }]
+                    })
+                });
+
+                if (!response.ok) throw new Error("API Error");
+
+                const result = await response.json();
+                let text = result.candidates[0].content.parts[0].text;
+                
+                text = text.replace(/```json/g, '').replace(/```/g, '').trim();
+                
+                const jsonResponse = JSON.parse(text);
+                
+                return {
+                    headline: jsonResponse.headline,
+                    mainBody: jsonResponse.mainBody,
+                    variants: {
+                        fb: jsonResponse.fbAds,
+                        wa: jsonResponse.waBroadcast,
+                        lp: jsonResponse.landingPage
+                    },
+                    scoreData: {
+                        score: jsonResponse.score || 85,
+                        tips: jsonResponse.tips || ["Focus on visual assets", "Test different hooks", "Check your landing page speed"]
+                    }
+                };
+
+            } catch (error) {
+                console.error(error);
+                throw error;
+            }
+        }
+
+        // --- ORIGINAL SIMULATED AI GENERATOR ---
+
+        function generateAIDACopy(data) {
+            const lang = data.language;
+            const t = TEMPLATES[lang];
+            const p = POWER_WORDS[lang][data.tone];
+            
+            const keywords = extractKeywords(data.desc);
+            const mainBenefit = keywords[0] ? (lang === 'id' ? `menguasai ${keywords[0]}` : `mastering ${keywords[0]}`) : (lang === 'id' ? "mencapai impian" : "achieving goals");
+            const painPoint = keywords[1] ? keywords[1] : (lang === 'id' ? "masalah lama" : "old problems");
+
+            let rawHook = getRandom(t.hooks);
+            let headline = rawHook
+                .replace("{product}", data.productName)
+                .replace("{pain}", painPoint)
+                .replace("{audience}", data.audience)
+                .replace("{benefit}", mainBenefit)
+                .replace("{tone}", data.tone === 'powerful' ? (lang==='id'?'AMPUH':'POWERFUL') : (lang==='id'?'Terbaik':'Best'));
+
+            if(Math.random() > 0.5) headline = `${getRandom(p)}! ${headline}`;
+
+            let body = `${headline}\n\n`;
+            const emojis = getEmojis(data.tone).split(' ');
+            let featureList = data.desc.split(/[.,]/).filter(s => s.length > 10);
+            if(featureList.length === 0) featureList = [data.desc, "Quality Guaranteed", "Best Choice"];
+            featureList = featureList.slice(0, 5);
+
+            // LOGIC PANJANG COPY
+            if (data.length === 1) {
+                if (lang === 'id') {
+                    body += `Capek dengan ${painPoint}? ${data.productName} solusinya.\n\n✅ ${featureList[0] || 'Solusi praktis'}\n✅ ${featureList[1] || 'Hasil instan'}\n\nGak pake ribet, langsung gas! 🚀\n`;
+                } else {
+                    body += `Tired of ${painPoint}? ${data.productName} is the fix.\n\n✅ ${featureList[0] || 'Practical solution'}\n✅ ${featureList[1] || 'Instant results'}\n\nNo hassle, just results! 🚀\n`;
+                }
+            } 
+            else if (data.length === 2) {
+                if (lang === 'id') {
+                    body += `Apakah Anda seorang ${data.audience} yang sering merasa frustrasi karena ${painPoint}? Anda tidak sendirian.\n\n${getRandom(t.connectors)} ${data.productName} hadir untuk menjawab keresahan Anda!\n\nKenapa ini wajib Anda coba?\n`;
+                    featureList.slice(0, 3).forEach(f => { body += `${getRandom(emojis)} ${f.trim()}\n`; });
+                    body += `\nSudah saatnya Anda beralih ke cara yang lebih cerdas.\n`;
+                } else {
+                    body += `Are you a ${data.audience} constantly frustrated by ${painPoint}? You are not alone.\n\n${getRandom(t.connectors)} ${data.productName} is here to solve your problems!\n\nWhy you must try this?\n`;
+                    featureList.slice(0, 3).forEach(f => { body += `${getRandom(emojis)} ${f.trim()}\n`; });
+                    body += `\nIt's time to switch to a smarter way.\n`;
+                }
+            }
+            else {
+                 if (lang === 'id') {
+                    body += `Jujur deh, seberapa sering Anda merasa stuck menghadapi ${painPoint}? Kami paham betapa melelahkannya hal itu bagi seorang ${data.audience}.\n\nBayangkan jika Anda bisa ${mainBenefit} tanpa drama. Terdengar mustahil? Dulu mungkin iya, tapi sekarang tidak lagi.\n\n🔥 MEMPERKENALKAN: ${data.productName} 🔥\n\nApa yang akan Anda dapatkan?\n`;
+                    featureList.forEach(f => { body += `${getRandom(emojis)} ${f.trim()}\n`; });
+                    body += `\nBayangkan betapa leganya perasaan Anda ketika masalah ${painPoint} tuntas selamanya.\n\nJangan biarkan kompetitor mendahului Anda.\n`;
+                } else {
+                    body += `Be honest, how often do you feel stuck dealing with ${painPoint}? We understand how exhausting that is for a ${data.audience}.\n\nImagine if you could ${mainBenefit} without the drama. Sound impossible? Maybe before, but not anymore.\n\n🔥 INTRODUCING: ${data.productName} 🔥\n\nWhat will you get?\n`;
+                    featureList.forEach(f => { body += `${getRandom(emojis)} ${f.trim()}\n`; });
+                    body += `\nImagine the relief when ${painPoint} is gone forever.\n\nDon't let competitors get ahead of you.\n`;
+                }
+            }
+
+            const cta = getRandom(t.cta);
+            body += `\n${cta}\n\n`;
+            const tags = `#${data.productName.replace(/\s/g,'')} #${data.audience.replace(/\s/g,'')} #SolusiCerdas`;
+            body += tags;
+
+            const fbCopy = `${getRandom(p)}: ${data.productName}!\n\n${lang==='id'?'Solusi no.1 untuk':'#1 Solution for'} ${data.audience}.\n\n✅ ${mainBenefit}\n✅ ${painPoint} Solved\n\n${cta}`;
+            const waCopy = `${lang==='id'?'Halo kak! 👋':'Hi there! 👋'}\n\n${lang==='id'?'Maaf ganggu sebentar. Aku cuma mau infoin kalau':'Sorry to interrupt. Just wanted to let you know that'} ${data.productName} ${lang==='id'?'lagi promo gila-gilaan!':'is having a crazy sale!'}\n\n${featureList[0] || 'Best Product'}.\n\n${lang==='id'?'Cek di sini sebelum habis:':'Check it out before it runs out:'} [LINK]`;
+            const lpCopy = `H1: ${headline}\n\nH2: ${lang==='id'?'Cara Termudah Untuk':'The Easiest Way To'} ${mainBenefit}\n\nCTA: ${lang==='id'?'Beli Sekarang - Diskon 50%':'Buy Now - 50% OFF'}`;
+
+            return {
+                headline: headline,
+                mainBody: body,
+                variants: { fb: fbCopy, wa: waCopy, lp: lpCopy },
+                scoreData: calculateScore(data, body)
+            };
+        }
+
+        // Logic: Calculate Score
+        function calculateScore(data, text) {
+            let score = 60; 
+            let tips = [];
+            const lang = data.language;
+
+            // Analysis
+            if (data.length === 1 && text.length > 300) { score -= 5; tips.push(lang === 'id' ? "Copy terlalu panjang untuk mode 'Short'." : "Copy is too long for 'Short' mode."); }
+            else if (text.length > 100) { score += 10; } 
+            else { tips.push(lang === 'id' ? "Tambahkan detail benefit." : "Add more benefit details."); }
+
+            const pWords = [...POWER_WORDS[lang].powerful, ...POWER_WORDS[lang].viral];
+            if (pWords.some(w => text.toUpperCase().includes(w))) score += 10;
+            else { tips.push(lang === 'id' ? `Kurang kata power (Cth: ${pWords[0]}).` : `Lacks power words (e.g. ${pWords[0]}).`); }
+
+            if (/\d+/.test(text)) score += 10;
+            else tips.push(lang === 'id' ? "Gunakan angka untuk psikologi." : "Use numbers for psychology.");
+
+            const urgencyWords = lang === 'id' ? ['sekarang', 'terbatas'] : ['now', 'limited'];
+            if (urgencyWords.some(w => text.toLowerCase().includes(w))) score += 10;
+            else tips.push(lang === 'id' ? "Tambahkan urgensi di CTA." : "Add urgency to CTA.");
+
+            if (text.includes(data.audience)) score += 10;
+            else tips.push(lang === 'id' ? `Sebut target audiens (${data.audience}).` : `Mention target audience (${data.audience}).`);
+
+            score = Math.min(100, Math.max(10, score));
+            while(tips.length < 3) tips.push(lang === 'id' ? "Gunakan foto produk HD." : "Use HD product photos.");
+            
+            return { score, tips: tips.slice(0, 3) };
+        }
+
+        // --- 3. UI INTERACTION & EVENTS ---
+
+        const aiToggle = document.getElementById('aiModeToggle');
+        const btnGemini = document.getElementById('btnGemini');
+        
+        aiToggle.addEventListener('change', function() {
+            if(this.checked) {
+                btnGemini.classList.remove('hidden');
+                // Change icon manually since Lucide handles page load
+                // We use generic SVG content replacement or just toggle classes
+                const loadingIcon = document.getElementById('loadingIcon');
+                loadingIcon.setAttribute('data-lucide', 'sparkles');
+                loadingIcon.classList.replace('text-brand-primary', 'text-purple-600');
+                
+                document.getElementById('loadingText').innerText = "Sellix AI sedang berpikir...";
+                
+                lucide.createIcons(); // Refresh for the changed attribute
+                
+                if(!localStorage.getItem('geminiApiKey')) openSettings();
+            } else {
+                btnGemini.classList.add('hidden');
+                const loadingIcon = document.getElementById('loadingIcon');
+                loadingIcon.setAttribute('data-lucide', 'brain-circuit');
+                loadingIcon.classList.replace('text-purple-600', 'text-brand-primary');
+                
+                document.getElementById('loadingText').innerText = "Menganalisis audiens...";
+                
+                lucide.createIcons();
+            }
+        });
+
+        function openSettings() { 
+            document.getElementById('settingsModal').classList.remove('hidden'); 
+            document.getElementById('apiKeyInput').value = localStorage.getItem('geminiApiKey') || ''; 
+        }
+        function closeSettings() { document.getElementById('settingsModal').classList.add('hidden'); }
+        function saveApiKey() {
+            const key = document.getElementById('apiKeyInput').value.trim();
+            if(key) {
+                localStorage.setItem('geminiApiKey', key);
+                closeSettings();
+                showToast("API Key tersimpan!", "bg-green-600 dark:bg-green-500");
+            } else {
+                alert("Mohon masukkan API Key yang valid.");
+            }
+        }
+
+        function updateRangeLabel(val) {
+            const labels = ["Short", "Medium", "Long"];
+            document.getElementById('lengthLabel').innerText = labels[val-1];
+        }
+
+        function updateToneOptions() {}
+
+        function loadTemplate() {
+            document.getElementById('productName').value = "Mastery JavaScript Course";
+            document.getElementById('productType').value = "konten";
+            document.getElementById('targetAudience').value = "Programmer Pemula";
+            document.getElementById('productDesc').value = "Kursus online belajar JS dari nol sampai mahir dalam 30 hari. Materi video HD, grup support telegram, sertifikat resmi. Garansi uang kembali jika tidak paham.";
+            document.getElementById('tone').value = "powerful";
+            document.getElementById('language').value = "id";
+            showToast("Template dimuat!", "bg-indigo-600 dark:bg-indigo-500");
+        }
+
+        // Main Generation Handler
+        async function generateCopy(e) {
+            e.preventDefault();
+            
+            const data = {
+                productName: document.getElementById('productName').value,
+                type: document.getElementById('productType').value,
+                audience: document.getElementById('targetAudience').value,
+                desc: document.getElementById('productDesc').value,
+                tone: document.getElementById('tone').value,
+                language: document.getElementById('language').value,
+                length: parseInt(document.getElementById('copyLength').value)
+            };
+
+            const isGeminiMode = document.getElementById('aiModeToggle').checked;
+            
+            // UI Loading
+            const resultDiv = document.getElementById('resultContainer');
+            const loadingDiv = document.getElementById('loadingSpinner');
+            const emptyDiv = document.getElementById('emptyState');
+            
+            emptyDiv.classList.add('hidden');
+            resultDiv.classList.add('hidden');
+            loadingDiv.classList.remove('hidden');
+
+            if(window.innerWidth < 1024) loadingDiv.scrollIntoView({ behavior: 'smooth' });
+
+            try {
+                let result;
+                
+                if (isGeminiMode) {
+                    result = await generateGeminiCopy(data);
+                    document.getElementById('aiBadge').classList.remove('hidden');
+                } else {
+                    await new Promise(r => setTimeout(r, 1500)); 
+                    result = generateAIDACopy(data);
+                    document.getElementById('aiBadge').classList.add('hidden');
+                }
+
+                // UI Rendering
+                loadingDiv.classList.add('hidden');
+                resultDiv.classList.remove('hidden');
+
+                document.getElementById('mainHeadline').innerText = result.headline;
+                document.getElementById('mainCopyOutput').innerText = result.mainBody;
+
+                const variants = result.variants || {};
+                document.getElementById('text-fb').innerText = toPrettyText(variants.fb);
+                document.getElementById('text-wa').innerText = toPrettyText(variants.wa);
+
+                const lpSource = result.heroStructure || result.landingPage || variants.lp;
+                document.getElementById('text-lp').innerText = toPrettyText(lpSource);
+
+                // Render Score
+                animateValue("scoreValue", 0, result.scoreData.score, 1000);
+                
+                // SVG Circle Animation
+                const circle = document.getElementById('scoreCircle');
+                const circumference = 226; // 2 * PI * r (r=36)
+                const offset = circumference - (result.scoreData.score / 100) * circumference;
+                circle.style.strokeDashoffset = offset;
+                
+                // Color Logic
+                if(result.scoreData.score > 80) circle.classList.replace('text-brand-accent', 'text-green-400');
+                else if(result.scoreData.score > 50) circle.classList.replace('text-green-400', 'text-yellow-400');
+                
+                const verdict = document.getElementById('scoreVerdict');
+                if(result.scoreData.score > 85) {
+                    verdict.innerText = "EXCELLENT";
+                    verdict.className = "px-2.5 py-1 rounded-md bg-green-500/20 text-green-300 text-xs font-bold border border-green-500/30 backdrop-blur-sm";
+                    triggerConfetti();
+                } else if(result.scoreData.score > 60) {
+                    verdict.innerText = "GOOD";
+                    verdict.className = "px-2.5 py-1 rounded-md bg-yellow-500/20 text-yellow-300 text-xs font-bold border border-yellow-500/30 backdrop-blur-sm";
+                } else {
+                    verdict.innerText = "IMPROVE";
+                    verdict.className = "px-2.5 py-1 rounded-md bg-red-500/20 text-red-300 text-xs font-bold border border-red-500/30 backdrop-blur-sm";
+                }
+
+                // Render Tips
+                const tipsList = document.getElementById('aiTips');
+                tipsList.innerHTML = "";
+                result.scoreData.tips.forEach(tip => {
+                    const li = document.createElement('li');
+                    li.innerText = tip;
+                    tipsList.appendChild(li);
+                });
+
+                saveToHistory(data, result.headline);
+                
+                // Refresh Icons for new content
+                lucide.createIcons();
+
+            } catch (error) {
+                loadingDiv.classList.add('hidden');
+                emptyDiv.classList.remove('hidden');
+                
+                if (error.message === "Missing API Key") {
+                    // Modal handled
+                } else {
+                    alert("Error: " + error.message);
+                }
+            }
+        }
+
+        // --- 4. UTILITIES ---
+
+        function toPrettyText(data) {
+            if (data == null) return "";
+            if (typeof data === "string") {
+                const trimmed = data.trim();
+                if (trimmed.startsWith("{") || trimmed.startsWith("[")) {
+                    try {
+                        const parsed = JSON.parse(trimmed);
+                        return toPrettyText(parsed);
+                    } catch (e) {
+                        return data;
+                    }
+                }
+                return data;
+            }
+            try {
+                if (typeof data === "object") {
+                    const preferredKeys = ["copyText","heroText","text","hero","structure","result","output","landingPage"];
+                    for (const k of preferredKeys) {
+                        if (Object.prototype.hasOwnProperty.call(data, k) && typeof data[k] === "string" && data[k].trim()) {
+                            return toPrettyText(data[k]);
+                        }
+                    }
+                    return prettyFormatObject(data);
+                }
+                return String(data);
+            } catch (e) {
+                try {
+                    return JSON.stringify(data, null, 2);
+                } catch (e2) {
+                    return "";
+                }
+            }
+        }
+
+        function prettyFormatObject(obj) {
+            if (obj == null) return "";
+            if (Array.isArray(obj)) {
+                const lines = [];
+                obj.forEach(item => {
+                    const text = toPrettyText(item);
+                    if (text) lines.push("- " + text);
+                });
+                if (lines.length) return lines.join("\n");
+            }
+
+            const parts = [];
+            let hasStructured = false;
+
+            const headline = typeof obj.headline === "string" && obj.headline.trim() ? obj.headline.trim() : null;
+            const subheadline = typeof obj.subheadline === "string" && obj.subheadline.trim() ? obj.subheadline.trim() : null;
+
+            const bulletsSource = Array.isArray(obj.bullets) ? obj.bullets :
+                Array.isArray(obj.points) ? obj.points :
+                Array.isArray(obj.benefits) ? obj.benefits :
+                Array.isArray(obj.sections) ? obj.sections : null;
+
+            const ctaField = typeof obj.cta === "string" && obj.cta.trim() ? obj.cta.trim() :
+                (typeof obj.callToAction === "string" && obj.callToAction.trim() ? obj.callToAction.trim() : null);
+
+            if (headline) {
+                parts.push("Headline:");
+                parts.push(headline);
+                hasStructured = true;
+            }
+            if (subheadline) {
+                if (parts.length) parts.push("");
+                parts.push("Subheadline:");
+                parts.push(subheadline);
+                hasStructured = true;
+            }
+            if (bulletsSource && bulletsSource.length) {
+                if (parts.length) parts.push("");
+                parts.push("Bullets:");
+                bulletsSource.forEach(b => {
+                    const text = toPrettyText(b);
+                    if (text) parts.push("- " + text);
+                });
+                hasStructured = true;
+            }
+            if (ctaField) {
+                if (parts.length) parts.push("");
+                parts.push("CTA:");
+                parts.push(ctaField);
+                hasStructured = true;
+            }
+
+            if (hasStructured) return parts.join("\n");
+
+            try {
+                return JSON.stringify(obj, null, 2);
+            } catch (e) {
+                return "";
+            }
+        }
+
+        function switchTab(tabId) {
+            document.querySelectorAll('.variant-content').forEach(el => el.classList.add('hidden'));
+            ['fb', 'wa', 'lp'].forEach(id => {
+                const btn = document.getElementById(`tab-${id}`);
+                btn.classList.remove('border-brand-primary', 'text-brand-primary', 'bg-indigo-50/50', 'dark:bg-indigo-900/10');
+                btn.classList.add('border-transparent', 'text-slate-500');
+            });
+            document.getElementById(`content-${tabId}`).classList.remove('hidden');
+            const activeBtn = document.getElementById(`tab-${tabId}`);
+            activeBtn.classList.remove('border-transparent', 'text-slate-500');
+            activeBtn.classList.add('border-brand-primary', 'text-brand-primary', 'bg-indigo-50/50', 'dark:bg-indigo-900/10');
+        }
+
+        function copyText(elementId) {
+            const text = document.getElementById(elementId).innerText;
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            textarea.setAttribute('readonly', '');
+            textarea.style.position = 'absolute'; textarea.style.left = '-9999px';
+            document.body.appendChild(textarea);
+            textarea.select();
+            try {
+                if(document.execCommand('copy')) showToast("Teks berhasil disalin!");
+                else showToast("Gagal menyalin.", "bg-red-500");
+            } catch (err) { showToast("Browser memblokir copy.", "bg-red-500"); }
+            document.body.removeChild(textarea);
+        }
+
+        function showToast(msg, colorClass="bg-slate-900 dark:bg-white") {
+            const toast = document.getElementById('toast');
+            document.getElementById('toastMsg').innerText = msg;
+            // Reset transforms
+            toast.classList.remove('translate-y-24');
+            setTimeout(() => { toast.classList.add('translate-y-24'); }, 3000);
+        }
+
+        function animateValue(id, start, end, duration) {
+            if (start === end) return;
+            var range = end - start; var current = start;
+            var increment = end > start ? 1 : -1;
+            var stepTime = Math.abs(Math.floor(duration / range));
+            var obj = document.getElementById(id);
+            var timer = setInterval(function() {
+                current += increment; obj.innerHTML = current;
+                if (current == end) clearInterval(timer);
+            }, stepTime);
+        }
+
+        function saveToHistory(data, headline) {
+            let history = JSON.parse(localStorage.getItem('copyHistory') || '[]');
+            const entry = { 
+                name: typeof data === 'object' ? data.productName : data, 
+                headline: headline,
+                fullData: typeof data === 'object' ? data : null, 
+                date: new Date().toLocaleTimeString() 
+            };
+            history.unshift(entry);
+            if(history.length > 5) history.pop();
+            localStorage.setItem('copyHistory', JSON.stringify(history));
+            renderHistory();
+        }
+
+        function renderHistory() {
+            const history = JSON.parse(localStorage.getItem('copyHistory') || '[]');
+            const listDesktop = document.getElementById('historyList');
+            const listMobile = document.getElementById('historyListMobile');
+            
+            let html = '';
+            if(history.length === 0) {
+                html = '<li class="text-slate-400 italic text-center py-4 text-xs bg-slate-50 dark:bg-slate-900/50 rounded-lg border border-dashed border-slate-200 dark:border-slate-700">Belum ada history.</li>';
+            } else {
+                history.forEach((h, index) => {
+                    const isLoadable = h.fullData ? true : false;
+                    const cursorClass = isLoadable ? 'cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-700/50 transition-colors' : 'cursor-default opacity-70';
+                    const clickEvent = isLoadable ? `onclick="loadHistory(${index})"` : '';
+                    // Note: Manually putting SVG because Lucide re-scan might miss dynamic content if not triggered carefully. 
+                    // But we call createIcons in renderHistory so data-lucide should work.
+                    const reloadIcon = isLoadable ? '<div class="w-6 h-6 rounded-full bg-indigo-50 dark:bg-slate-800 flex items-center justify-center text-brand-primary"><i data-lucide="rotate-cw" class="w-3 h-3"></i></div>' : '';
+
+                    html += `
+                    <li ${clickEvent} class="group border-b border-slate-50 dark:border-slate-700/50 pb-3 last:border-0 last:pb-0 ${cursorClass} p-3 rounded-xl flex justify-between items-center transition-all hover:shadow-sm" title="${isLoadable ? 'Klik untuk load ulang' : 'Data lama'}">
+                        <div class="overflow-hidden mr-3">
+                            <div class="font-bold text-slate-700 dark:text-slate-200 text-xs truncate group-hover:text-brand-primary transition-colors mb-0.5">${h.name}</div>
+                            <div class="text-[10px] text-slate-400 truncate">"${h.headline}"</div>
+                        </div>
+                        ${reloadIcon}
+                    </li>`;
+                });
+            }
+            listDesktop.innerHTML = html;
+            listMobile.innerHTML = html;
+            
+            // Trigger Lucide Scan for dynamic content
+            if(typeof lucide !== 'undefined') lucide.createIcons();
+        }
+
+        function loadHistory(index) {
+            const history = JSON.parse(localStorage.getItem('copyHistory') || '[]');
+            const item = history[index];
+            if(!item || !item.fullData) { showToast("Data tidak valid.", "bg-red-500"); return; }
+            
+            const data = item.fullData;
+            document.getElementById('productName').value = data.productName;
+            document.getElementById('productType').value = data.type || 'fisik';
+            document.getElementById('targetAudience').value = data.audience;
+            document.getElementById('productDesc').value = data.desc;
+            document.getElementById('tone').value = data.tone;
+            document.getElementById('language').value = data.language;
+            document.getElementById('copyLength').value = data.length;
+            updateRangeLabel(data.length);
+            
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            showToast("Memuat ulang history...", "bg-indigo-600");
+            setTimeout(() => { generateCopy({ preventDefault: () => {} }); }, 500);
+        }
+
+        function clearHistory() { localStorage.removeItem('copyHistory'); renderHistory(); }
+
+        function downloadTxt() {
+            const product = document.getElementById('productName').value;
+            const main = document.getElementById('mainCopyOutput').innerText;
+            const fb = document.getElementById('text-fb').innerText;
+            const content = `=== SELLIX AI RESULT ===\nProduct: ${product}\nDate: ${new Date().toLocaleString()}\n\n-- PRIMARY COPY --\n${main}\n\n-- FB ADS VARIANT --\n${fb}\n\nGenerated by Sellix.ai`;
+            const blob = new Blob([content], { type: "text/plain" });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url; a.download = `Sellix-${product.replace(/\s/g,'_')}.txt`;
+            document.body.appendChild(a); a.click(); document.body.removeChild(a);
+        }
+
+        function toggleTheme() {
+            const html = document.documentElement;
+            if(html.classList.contains('dark')) { html.classList.remove('dark'); localStorage.setItem('theme', 'light'); }
+            else { html.classList.add('dark'); localStorage.setItem('theme', 'dark'); }
+        }
+
+        window.onload = function() {
+            if(localStorage.getItem('theme') === 'dark') document.documentElement.classList.add('dark');
+            const urlParams = new URLSearchParams(window.location.search);
+            if(urlParams.get('product')) document.getElementById('productName').value = urlParams.get('product');
+            renderHistory();
+            
+            // Initial Lucide Scan
+            lucide.createIcons();
+            initAccessGate();
+        }
+
+        const APP_GATE_KEY = "sellix_access_gate";
+        const CONFIG_KEY = "sellix_rebrand_config";
+        const APP_GATE_PASSWORD = "cuanvirtual";
+
+        function getGatePasswordFromConfig() {
+            let fallback = APP_GATE_PASSWORD;
+            let stored = null;
+            try {
+                stored = localStorage.getItem(CONFIG_KEY);
+            } catch (e) {}
+            if (!stored) return fallback;
+            try {
+                const parsed = JSON.parse(stored);
+                if (parsed && typeof parsed.gatePassword === "string") {
+                    const v = parsed.gatePassword.trim();
+                    if (v) return v;
+                }
+            } catch (e) {}
+            return fallback;
+        }
+
+        function logoutAccessGate() {
+            try {
+                localStorage.removeItem(APP_GATE_KEY);
+            } catch (e) {}
+            const input = document.getElementById('gatePassword');
+            if (input) input.value = "";
+            const error = document.getElementById('gateError');
+            if (error) error.classList.add('hidden');
+            const gate = document.getElementById('accessGate');
+            if (gate) gate.classList.remove('hidden');
+        }
+
+        function initAccessGate() {
+            const gate = document.getElementById('accessGate');
+            const form = document.getElementById('gateForm');
+            const input = document.getElementById('gatePassword');
+            const error = document.getElementById('gateError');
+            if (!gate || !form || !input) return;
+            const gatePassword = getGatePasswordFromConfig();
+
+            function applyGateVisibility() {
+                let allowed = false;
+                try {
+                    allowed = localStorage.getItem(APP_GATE_KEY) === "1";
+                } catch (e) {
+                    allowed = false;
+                }
+                if (allowed) gate.classList.add('hidden');
+                else gate.classList.remove('hidden');
+            }
+
+            form.addEventListener('submit', function (e) {
+                e.preventDefault();
+                const value = (input.value || "").trim();
+                if (value === gatePassword) {
+                    if (error) error.classList.add('hidden');
+                    try {
+                        localStorage.setItem(APP_GATE_KEY, "1");
+                    } catch (e) {}
+                    gate.classList.add('hidden');
+                } else {
+                    if (error) error.classList.remove('hidden');
+                }
+            });
+
+            input.addEventListener('input', function () {
+                if (error) error.classList.add('hidden');
+            });
+
+            applyGateVisibility();
+        }
+
+        function triggerConfetti() {
+            const canvas = document.getElementById("confetti-canvas");
+            const ctx = canvas.getContext("2d");
+            canvas.width = window.innerWidth; canvas.height = window.innerHeight;
+            const particles = []; const colors = ['#6366f1', '#a855f7', '#ec4899', '#ffffff'];
+            for (let i = 0; i < 100; i++) particles.push({ x: canvas.width / 2, y: canvas.height / 2, vx: (Math.random() - 0.5) * 20, vy: (Math.random() - 0.5) * 20 - 5, size: Math.random() * 5 + 2, color: colors[Math.floor(Math.random() * colors.length)], life: 100 });
+            function draw() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height); let active = false;
+                particles.forEach(p => { if (p.life > 0) { active = true; p.x += p.vx; p.y += p.vy; p.vy += 0.5; p.life--; ctx.fillStyle = p.color; ctx.fillRect(p.x, p.y, p.size, p.size); } });
+                if (active) requestAnimationFrame(draw); else ctx.clearRect(0, 0, canvas.width, canvas.height);
+            }
+            draw();
+        }
+    </script>
+    <script src="./rebrand_apply.js" defer></script>
+</body>
+</html>
